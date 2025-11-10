@@ -1,32 +1,15 @@
-:root {
-  --bg: rgba(156, 243, 255, 0.436);
-  --accent: #1d0aaeb4;
-  --text: #333;
-}
-
-/* Background image for the whole page.
-   Put a file named `background.jpg` in the same folder, or edit the URL below. */
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
   padding: 20px;
   display: flex;
   justify-content: center;
-
-  /* Background image with a soft dark overlay for readability */
-  background-image:
-    linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)),
-    url('background.jpg');
+  background-image: url('background.jpg'); /* your JPEG */
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
 }
 
-.app {
-  background: var(--bg);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+.container {
   max-width: 1000px;
   width: 100%;
 }
@@ -34,42 +17,46 @@ body {
 h1 {
   text-align: center;
   margin-bottom: 18px;
-  color: var(--text);
+  color: #2baac7;
 }
 
-.task-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
-  align-items: end;
+.card {
+  background-color: #bb17e0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 3px 10px #1d1c1c14;
 }
 
 .field {
   display: flex;
   flex-direction: column;
+  margin-bottom: 0.75rem;
 }
 
-input,
-select,
-button {
-  padding: 8px;
+label {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  padding: 0.5rem;
   border-radius: 6px;
-  border: 1px solid #ccc;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+  border: 1px solid #51a48c;
+  background-color: #b1fce5;
+  color: #000;
 }
 
 button {
-  background: var(--accent);
-  color: white;
-  cursor: pointer;
+  padding: 0.6rem 1rem;
   border: none;
-  transition: background 0.15s;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  background-color: #2b7dfa;
+  color: white;
 }
 
 button:hover { background: #0056b3; }
@@ -84,12 +71,9 @@ button:hover { background: #0056b3; }
   flex-wrap: wrap;
 }
 
-.table-wrap { overflow-x: auto; }
-
 table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
   min-width: 700px;
 }
 
@@ -115,6 +99,3 @@ th { background: #f0f0f0; }
   margin-top: 12px;
   text-align: center;
 }
-
-
-

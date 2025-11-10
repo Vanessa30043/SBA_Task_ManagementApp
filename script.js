@@ -1,28 +1,23 @@
-// ----------------- Declarations: get elements from the page -----------------
+// ----------------- DOM Selection (Lesson 3-4) -----------------
 const taskNameInput = document.getElementById('taskName');
 const categorySelect = document.getElementById('taskCategory');
 const deadlineInput = document.getElementById('taskDeadline');
 const statusSelect = document.getElementById('taskStatus');
 const addTaskBtn = document.getElementById('addTaskBtn');
 const cancelEditBtn = document.getElementById('cancelEditBtn');
-
 const tableBody = document.getElementById('tableBody');
 const filterCategory = document.getElementById('filterCategory');
 const filterStatus = document.getElementById('filterStatus');
 const clearFiltersBtn = document.getElementById('clearFiltersBtn');
 
-// ----------------- Tasks array (in-memory) and edit tracker -----------------
-let tasks = []; // array that stores task objects
-let editingId = null; // when editing, holds the id of the task being edited
+// ----------------- State variables -----------------
+let tasks = []; // store tasks
+let editingId = null; // track editing task
 
-// ----------------- localStorage key -----------------
-const STORAGE_KEY = 'taskApp_tasks_v1';
-
-// ----------------- Helpers -----------------
+// ----------------- Helper functions -----------------
 function formatDate(isoDate) {
   if (!isoDate) return '';
-  const d = new Date(isoDate + 'T00:00:00');
-  if (isNaN(d)) return isoDate;
+  const d = new Date(isoDate);
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${mm}/${dd}/${d.getFullYear()}`;
@@ -32,117 +27,27 @@ function isOverdue(isoDate) {
   if (!isoDate) return false;
   const today = new Date();
   today.setHours(0,0,0,0);
-  const d = new Date(isoDate + 'T00:00:00');
+  const d = new Date(isoDate);
   return d < today;
 }
 
-function saveTasksToStorage() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  } catch (e) {
-    console.error('Could not save tasks', e);
-  }
+function clearForm() {
+  taskNameInput.value = '';
+  categorySelect.selectedIndex = 0;
+  deadlineInput.value = '';
+  statusSelect.selectedIndex = 0;
+  taskNameInput.focus();
 }
 
-function loadTasksFromStorage() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return;
-  try {
-    tasks = JSON.parse(raw) || [];
-  } catch (e) {
-    console.error('Could not parse tasks from storage', e);
-    tasks = [];
-  }
-}
-
-// ----------------- Filter function using Array.filter -----------------
-function applyFilters(list) {
-  const cat = filterCategory.value;
-  const stat = filterStatus.value;
-
-  // Array.filter: we return only items that match both filters
-  return list.filter(task => {
-    const matchCategory = (cat === 'All') || (task.category === cat);
-    const matchStatus = (stat === 'All') || (task.status === stat);
-    return matchCategory && matchStatus;
-  });
-}
-
-// ----------------- Update overdue statuses -----------------
-function updateOverdueStatuses() {
-  tasks.forEach(task => {
-    if (task.status !== 'Completed' && isOverdue(task.deadline)) {
-      task.status = 'Overdue';
-    }
-  });
-}
-
-// ----------------- Add or Save Edit handler -----------------
-addTaskBtn.addEventListener('click', () => {
-  const title = taskNameInput.value.trim();
-  const category = categorySelect.value;
-  const deadline = deadlineInput.value;
-  let status = statusSelect.value;
-
-  if (!title) {
-    alert('Please enter a task name.');
-    taskNameInput.focus();
-    return;
-  }
-
-  if (isOverdue(deadline) && status !== 'Completed') {
-    status = 'Overdue';
-  }
-
-  if (editingId) {
-    // Save edits to existing task
-    const t = tasks.find(x => x.id === editingId);
-    if (t) {
-      t.title = title;
-      t.category = category;
-      t.deadline = deadline;
-      t.status = status;
-      t.updatedAt = new Date().toISOString();
-    }
-    editingId = null;
-    addTaskBtn.textContent = 'Add Task';
-    cancelEditBtn.classList.add('hidden');
-  } else {
-    // Create new task
-    const task = {
-      id: Date.now().toString(),
-      title,
-      category,
-      deadline,
-      status,
-      createdAt: new Date().toISOString()
-    };
-    tasks.push(task);
-  }
-
-  saveTasksToStorage();
-  renderTasks();
-  clearForm();
-});
-
-// ----------------- Cancel Edit -----------------
-cancelEditBtn.addEventListener('click', () => {
-  editingId = null;
-  addTaskBtn.textContent = 'Add Task';
-  cancelEditBtn.classList.add('hidden');
-  clearForm();
-});
-
-// ----------------- Render tasks (build table rows) -----------------
+// ----------------- Render tasks -----------------
 function renderTasks() {
-  updateOverdueStatuses();
-  saveTasksToStorage();
-
-  // clear table
   tableBody.innerHTML = '';
 
-  // get filtered list using Array.filter
-  const visibleTasks = applyFilters(tasks);
+  const visibleTasks = tasks.filter(task => {
+    const catMatch = filterCategory.value === 'All' || task.category === filterCategory.value;
+    const statMatch = filterStatus.value === 'All' || task.status === filterStatus.value;
+    return catMatch && statMatch;
+  });
 
   if (visibleTasks.length === 0) {
     const tr = document.createElement('tr');
@@ -158,52 +63,28 @@ function renderTasks() {
   visibleTasks.forEach(task => {
     const tr = document.createElement('tr');
 
-    // Task name
     const tdName = document.createElement('td');
     tdName.textContent = task.title;
     tr.appendChild(tdName);
 
-    // Category
     const tdCategory = document.createElement('td');
     tdCategory.textContent = task.category;
     tr.appendChild(tdCategory);
 
-    // Deadline
     const tdDeadline = document.createElement('td');
     tdDeadline.textContent = formatDate(task.deadline);
     tr.appendChild(tdDeadline);
 
-    // Status (dropdown inline)
     const tdStatus = document.createElement('td');
-    const statusEl = document.createElement('select');
-    ['Not Started', 'In Progress', 'Completed', 'Overdue'].forEach(opt => {
-      const o = document.createElement('option');
-      o.value = opt; o.textContent = opt;
-      if (task.status === opt) o.selected = true;
-      statusEl.appendChild(o);
-    });
-    statusEl.addEventListener('change', () => {
-      let newStatus = statusEl.value;
-      if (isOverdue(task.deadline) && newStatus !== 'Completed') {
-        newStatus = 'Overdue';
-        statusEl.value = 'Overdue';
-      }
-      task.status = newStatus;
-      saveTasksToStorage();
-      renderTasks();
-    });
-    tdStatus.appendChild(statusEl);
+    tdStatus.textContent = task.status;
     tr.appendChild(tdStatus);
 
-    // Actions: Edit + Delete
     const tdActions = document.createElement('td');
 
-    // Edit button
     const editBtn = document.createElement('button');
     editBtn.className = 'action-btn';
     editBtn.textContent = 'Edit';
     editBtn.addEventListener('click', () => {
-      // populate form with task values for editing
       editingId = task.id;
       taskNameInput.value = task.title;
       categorySelect.value = task.category;
@@ -211,19 +92,16 @@ function renderTasks() {
       statusSelect.value = task.status === 'Overdue' ? 'Not Started' : task.status;
       addTaskBtn.textContent = 'Save Changes';
       cancelEditBtn.classList.remove('hidden');
-      // scroll to top of form so user sees it (helpful on small screens)
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     tdActions.appendChild(editBtn);
 
-    // Delete button
     const delBtn = document.createElement('button');
     delBtn.className = 'action-btn';
     delBtn.textContent = 'Delete';
     delBtn.addEventListener('click', () => {
       if (confirm('Delete this task?')) {
         tasks = tasks.filter(t => t.id !== task.id);
-        saveTasksToStorage();
         renderTasks();
       }
     });
@@ -234,31 +112,72 @@ function renderTasks() {
   });
 }
 
-// ----------------- Clear the form inputs -----------------
-function clearForm() {
-  taskNameInput.value = '';
-  categorySelect.selectedIndex = 0;
-  deadlineInput.value = '';
-  statusSelect.selectedIndex = 0;
-  taskNameInput.focus();
-}
+// ----------------- Add / Edit task -----------------
+addTaskBtn.addEventListener('click', () => {
+  const title = taskNameInput.value.trim();
+  const category = categorySelect.value;
+  const deadline = deadlineInput.value;
+  let status = statusSelect.value;
 
-// ----------------- Filter events: re-render when user changes filters -----------------
+  if (!title) {
+    alert('Please enter a task name.');
+    taskNameInput.focus();
+    return;
+  }
+
+  if (isOverdue(deadline) && status !== 'Completed') status = 'Overdue';
+
+  if (editingId) {
+    const task = tasks.find(t => t.id === editingId);
+    if (task) {
+      task.title = title;
+      task.category = category;
+      task.deadline = deadline;
+      task.status = status;
+    }
+    editingId = null;
+    addTaskBtn.textContent = 'Add Task';
+    cancelEditBtn.classList.add('hidden');
+  } else {
+    tasks.push({
+      id: Date.now().toString(),
+      title,
+      category,
+      deadline,
+      status
+    });
+  }
+
+  renderTasks();
+  clearForm();
+});
+
+// ----------------- Cancel edit -----------------
+cancelEditBtn.addEventListener('click', () => {
+  editingId = null;
+  addTaskBtn.textContent = 'Add Task';
+  cancelEditBtn.classList.add('hidden');
+  clearForm();
+});
+
+// ----------------- Filters -----------------
 filterCategory.addEventListener('change', renderTasks);
 filterStatus.addEventListener('change', renderTasks);
-clearFiltersBtn.addEventListener('click', () => {
+document.getElementById('clearFiltersBtn').addEventListener('click', () => {
   filterCategory.value = 'All';
   filterStatus.value = 'All';
   renderTasks();
 });
 
-// ----------------- Periodic overdue check -----------------
+// ----------------- Auto update overdue tasks every 60s -----------------
 setInterval(() => {
-  updateOverdueStatuses();
-  saveTasksToStorage();
+  tasks.forEach(task => {
+    if (task.status !== 'Completed' && isOverdue(task.deadline)) {
+      task.status = 'Overdue';
+    }
+  });
   renderTasks();
-}, 60_000);
+}, 60000);
 
-// ----------------- Init -----------------
-loadTasksFromStorage();
+// ----------------- Initialize -----------------
 renderTasks();
