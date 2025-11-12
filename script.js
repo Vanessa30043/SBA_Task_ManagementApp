@@ -1,183 +1,154 @@
-// ----------------- DOM Selection (Lesson 3-4) -----------------
-const taskNameInput = document.getElementById('taskName');
-const categorySelect = document.getElementById('taskCategory');
-const deadlineInput = document.getElementById('taskDeadline');
-const statusSelect = document.getElementById('taskStatus');
-const addTaskBtn = document.getElementById('addTaskBtn');
-const cancelEditBtn = document.getElementById('cancelEditBtn');
-const tableBody = document.getElementById('tableBody');
-const filterCategory = document.getElementById('filterCategory');
-const filterStatus = document.getElementById('filterStatus');
-const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+/*
 
-// ----------------- State variables -----------------
-let tasks = []; // store tasks
-let editingId = null; // track editing task
 
-// ----------------- Helper functions -----------------
-function formatDate(isoDate) {
-  if (!isoDate) return '';
-  const d = new Date(isoDate);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${mm}/${dd}/${d.getFullYear()}`;
-}
+    - Lesson 1: JS basics (variables, strings, conditionals)
+      https://ps-lms.vercel.app/curriculum/se/411/lesson-1
+    - Lesson 3: DOM & Events (getElementById, addEventListener, createElement)
+      https://ps-lms.vercel.app/curriculum/se/411/lesson-3
+ 
+*/
 
-function isOverdue(isoDate) {
-  if (!isoDate) return false;
-  const today = new Date();
-  today.setHours(0,0,0,0);
-  const d = new Date(isoDate);
-  return d < today;
-}
+// --- 1. Select elements from the page (DOM) ---
+// Using getElementById from Lesson 3 to grab inputs, table body, and buttons
+let taskForm = document.getElementById('taskForm');        // whole form
+let taskNameInput = document.getElementById('taskName');   // input for task name
+let categorySelect = document.getElementById('taskCategory'); // dropdown for category
+let deadlineInput = document.getElementById('taskDeadline'); // input for deadline
+let statusSelect = document.getElementById('taskStatus');     // dropdown for status
+let tableBody = document.getElementById('tableBody');     // table body to display tasks
+let filterCategory = document.getElementById('filterCategory'); // filter dropdown
+let filterStatus = document.getElementById('filterStatus');     // filter dropdown
+let clearFiltersBtn = document.getElementById('clearFiltersBtn'); // reset filters
+let taskNameError = document.getElementById('taskNameError');    // display validation message
 
-function clearForm() {
-  taskNameInput.value = '';
-  categorySelect.selectedIndex = 0;
-  deadlineInput.value = '';
-  statusSelect.selectedIndex = 0;
-  taskNameInput.focus();
-}
+// --- 2. In-memory storage for tasks ---
+// Using a simple array of objects to hold all tasks
+let tasks = [];
 
-// ----------------- Render tasks -----------------
+// --- 3. Render tasks in the table ---
+// This function builds table rows from the tasks array
 function renderTasks() {
-  tableBody.innerHTML = '';
+  tableBody.innerHTML = ''; // clear the table first
 
-  const visibleTasks = tasks.filter(task => {
-    const catMatch = filterCategory.value === 'All' || task.category === filterCategory.value;
-    const statMatch = filterStatus.value === 'All' || task.status === filterStatus.value;
-    return catMatch && statMatch;
+  // Apply filters: check if each task matches the selected category and status
+
+  // ===  -> Strict equality: checks value AND type
+  //  ||   -> Logical OR: true if either side is true 
+  // &&   -> Logical AND: true only if both sides are true//
+
+  let visibleTasks = tasks.filter(function(task) {
+    let categoryMatch = filterCategory.value === 'All' || task.category === filterCategory.value;
+    let statusMatch = filterStatus.value === 'All' || task.status === filterStatus.value;
+    return categoryMatch && statusMatch;
   });
 
+  // If no tasks match filters, show a message
   if (visibleTasks.length === 0) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    td.colSpan = 5;
-    td.style.textAlign = 'center';
-    td.textContent = 'No tasks to show.';
-    tr.appendChild(td);
-    tableBody.appendChild(tr);
-    return;
+    let tr = document.createElement('tr'); // create a table row
+    let td = document.createElement('td'); // create one cell
+    td.colSpan = 5; // make it span all columns
+    td.textContent = 'No tasks to show.'; // display message
+    tr.appendChild(td); // put cell in row
+    tableBody.appendChild(tr); // add row to table
+    return; // exit function
   }
 
-  visibleTasks.forEach(task => {
-    const tr = document.createElement('tr');
+  // Loop through each visible task and create table rows ="tr"
+  visibleTasks.forEach(function(task) {
+    let tr = document.createElement('tr');
 
-    const tdName = document.createElement('td');
-    tdName.textContent = task.title;
+    //  Task Name column
+    let tdName = document.createElement('td');
+    tdName.textContent = task.title; // show task title
     tr.appendChild(tdName);
 
-    const tdCategory = document.createElement('td');
+    //  Category column
+    let tdCategory = document.createElement('td');
     tdCategory.textContent = task.category;
     tr.appendChild(tdCategory);
 
-    const tdDeadline = document.createElement('td');
-    tdDeadline.textContent = formatDate(task.deadline);
+    // Deadline column
+    let tdDeadline = document.createElement('td');
+    tdDeadline.textContent = task.deadline || ''; // show date or empty if none
     tr.appendChild(tdDeadline);
 
-    const tdStatus = document.createElement('td');
+    // Status column
+    let tdStatus = document.createElement('td');
     tdStatus.textContent = task.status;
     tr.appendChild(tdStatus);
 
-    const tdActions = document.createElement('td');
-
-    const editBtn = document.createElement('button');
-    editBtn.className = 'action-btn';
-    editBtn.textContent = 'Edit';
-    editBtn.addEventListener('click', () => {
-      editingId = task.id;
-      taskNameInput.value = task.title;
-      categorySelect.value = task.category;
-      deadlineInput.value = task.deadline;
-      statusSelect.value = task.status === 'Overdue' ? 'Not Started' : task.status;
-      addTaskBtn.textContent = 'Save Changes';
-      cancelEditBtn.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    tdActions.appendChild(editBtn);
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'action-btn';
+    // Actions column (Delete button)
+    let tdActions = document.createElement('td');
+    let delBtn = document.createElement('button');
     delBtn.textContent = 'Delete';
-    delBtn.addEventListener('click', () => {
-      if (confirm('Delete this task?')) {
-        tasks = tasks.filter(t => t.id !== task.id);
-        renderTasks();
-      }
+    delBtn.className = 'action-btn';
+    
+    // Add click event to delete the task
+    delBtn.addEventListener('click', function() {
+      // Filter out the task we want to delete (Lesson 4 array method)
+      tasks = tasks.filter(function(t) {
+        return t.id !== task.id; // keep all except the one clicked
+      });
+      renderTasks(); // re-render table after deletion
     });
-    tdActions.appendChild(delBtn);
 
-    tr.appendChild(tdActions);
-    tableBody.appendChild(tr);
+    tdActions.appendChild(delBtn); // add delete button to actions column
+    tr.appendChild(tdActions); // add actions column to row
+
+    tableBody.appendChild(tr); // add row to table body
   });
 }
 
-// ----------------- Add / Edit task -----------------
-addTaskBtn.addEventListener('click', () => {
-  const title = taskNameInput.value.trim();
-  const category = categorySelect.value;
-  const deadline = deadlineInput.value;
+// --- Add new task from form submission ---
+// using form submit event + preventDefault
+taskForm.addEventListener('submit', function(e) {
+  e.preventDefault(); // stop page reload
+
+  // Get input values (Lesson 3: .value)
+  let title = taskNameInput.value.trim(); // remove extra spaces
+  let category = categorySelect.value;
+  let deadline = deadlineInput.value;
   let status = statusSelect.value;
 
+  // Validation: Task name cannot be empty (Lesson 1: conditionals)
   if (!title) {
-    alert('Please enter a task name.');
-    taskNameInput.focus();
-    return;
-  }
-
-  if (isOverdue(deadline) && status !== 'Completed') status = 'Overdue';
-
-  if (editingId) {
-    const task = tasks.find(t => t.id === editingId);
-    if (task) {
-      task.title = title;
-      task.category = category;
-      task.deadline = deadline;
-      task.status = status;
-    }
-    editingId = null;
-    addTaskBtn.textContent = 'Add Task';
-    cancelEditBtn.classList.add('hidden');
+    taskNameError.textContent = 'Task name is required.'; // show error message
+    taskNameInput.focus(); // put cursor in input
+    return; // stop further execution
   } else {
-    tasks.push({
-      id: Date.now().toString(),
-      title,
-      category,
-      deadline,
-      status
-    });
+    taskNameError.textContent = ''; // clear error if input is ok
   }
 
-  renderTasks();
-  clearForm();
+  // 4b. Add task object to array (Lesson 1 & 3)
+  tasks.push({
+    id: String(Date.now()), // id using timestamp
+    title: title,
+    category: category,
+    deadline: deadline,
+    status: status
+  });
+
+  // 4c. Clear form fields (Lesson 3)
+  taskNameInput.value = '';// taskNameInput.value = ''-> empties the task name input
+  categorySelect.selectedIndex = 0; //- categorySelect.selectedIndex = 0 -> resets category dropdown to first option
+  deadlineInput.value = ''; // - deadlineInput.value = '' -> clears the deadline input
+  statusSelect.selectedIndex = 0; // - statusSelect.selectedIndex = 0  -> resets status dropdown to first option
+
+  renderTasks(); // update table
 });
 
-// ----------------- Cancel edit -----------------
-cancelEditBtn.addEventListener('click', () => {
-  editingId = null;
-  addTaskBtn.textContent = 'Add Task';
-  cancelEditBtn.classList.add('hidden');
-  clearForm();
-});
-
-// ----------------- Filters -----------------
+// --- 5. Filters ---
+// When filter dropdowns change, re-render tasks
 filterCategory.addEventListener('change', renderTasks);
 filterStatus.addEventListener('change', renderTasks);
-document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+
+// --- 6. Clear filters button ---
+clearFiltersBtn.addEventListener('click', function() {
   filterCategory.value = 'All';
   filterStatus.value = 'All';
   renderTasks();
 });
 
-// ----------------- Auto update overdue tasks every 60s -----------------
-setInterval(() => {
-  tasks.forEach(task => {
-    if (task.status !== 'Completed' && isOverdue(task.deadline)) {
-      task.status = 'Overdue';
-    }
-  });
-  renderTasks();
-}, 60000);
-
-// ----------------- Initialize -----------------
+// --- 7. Initial render ---
+// Display table even if empty when page loads
 renderTasks();

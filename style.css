@@ -1,101 +1,132 @@
+/*
+  
+  Lesson references:
+    - Lesson 1: Intro to HTML & CSS structure
+    - Lesson 3: Styling elements and understanding box model
+
+  Concept Note: rem vs px
+  - "px" (pixel) = a fixed size. It stays the same no matter the user's browser setting.
+  - "rem" (root em) = (default 16px).
+    Example: 1rem = 16px, 0.5rem = 8px. Using rem makes your design more flexible and accessible
+*/
+
+/* Page layout */
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 20px;
+  padding: 1.25rem; /* using rem for spacing (≈ 20px) */
   display: flex;
   justify-content: center;
-  background-image: url('background.jpg'); /* your JPEG */
+  background-image: url('background.jpg');
   background-size: cover;
   background-position: center;
 }
 
+/* === Container centers all app content === */
 .container {
-  max-width: 1000px;
+  max-width: 62.5rem; /* 1000px ÷ 16 = 62.5rem */
   width: 100%;
 }
 
+/* === Main title styling === */
 h1 {
   text-align: center;
-  margin-bottom: 18px;
-  color: #2baac7;
+  margin-bottom: 1.125rem; /* ~18px */
+  color: #2baac7; /* cyan-blue tone for visibility */
 }
 
+/* === Card section (holds the form) === */
 .card {
-  background-color: #bb17e0;
-  border-radius: 8px;
-  padding: 1rem;
+  background-color: #bb17e0; /* purple tone */
+  border-radius: 0.5rem; /*rounded edges */
+  padding: 1rem; /* equal padding inside */
   margin-bottom: 1rem;
-  box-shadow: 0 3px 10px #1d1c1c14;
+  box-shadow: 0 0.1875rem 0.625rem #1d1c1c; /* gray shadow */
 }
 
+/* === Field groups each label + input vertically === */
 .field {
   display: flex;
   flex-direction: column;
   margin-bottom: 0.75rem;
 }
 
+/* === Label text === */
 label {
   font-weight: bold;
   margin-bottom: 0.25rem;
+  color: #000911;
 }
 
+/* === Inputs and dropdowns === */
 input[type="text"],
 input[type="date"],
 select {
   padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #51a48c;
-  background-color: #b1fce5;
-  color: #000;
+  border-radius: 0.375rem; /*  corners */
+  border: 1px solid #51a48c; /* soft green border */
+  background-color: #b1fce5; /* light mint background */
+  color: #000000;
 }
 
+/* === Buttons (add, delete, edit, etc.) === */
 button {
   padding: 0.6rem 1rem;
   border: none;
-  border-radius: 6px;
+  border-radius: 0.375rem;
   cursor: pointer;
   font-weight: bold;
-  background-color: #2b7dfa;
-  color: white;
+  background-color: #2b7dfa; /* blue tone */
+  color: #ffffff; /* white text */
 }
 
-button:hover { background: #0056b3; }
+/* Hover adds darker blue shadow */
+button:hover {
+  background-color: #0056b3; /*  navy-blue */
+}
 
-.hidden { display: none; }
 
+
+/* === Filter section layout === */
 .filters {
   display: flex;
-  gap: 10px;
+  gap: 0.625rem; /* 10px space between filters */
   align-items: center;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+ 
 }
 
+/* === Task table styling === */
 table {
   width: 100%;
-  border-collapse: collapse;
-  min-width: 700px;
+  min-width: 43.75rem; /* 700px */
 }
 
+/* === Table header =th and Table data= td === */
 th, td {
-  border: 1px solid #ddd;
-  padding: 8px;
+  border: 1px solid #dddddd; /* light gray borders */
+  padding: 0.5rem;
+  color: #000000;
 }
 
-th { background: #f0f0f0; }
+th {
+  background-color: #f0f0f0; /* light gray header background */
+}
 
+/* === Action buttons inside each row === */
 .action-btn {
-  padding: 4px 8px;
-  margin-right: 6px;
-  border-radius: 6px;
-  border: 1px solid #bbb;
-  background: white;
+  padding: 0.25rem 0.5rem;
+  margin-right: 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid #bbbbbb;
+  background-color: #ffffff;
   cursor: pointer;
 }
 
+/* === Bottom note text === */
 .note {
-  color: #eee;
+  color: #eeeeee;
   font-size: 0.95rem;
-  margin-top: 12px;
+  margin-top: 0.75rem;
   text-align: center;
 }
